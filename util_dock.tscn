@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://bhg3y8l2idfrb"]
+
+[ext_resource type="Script" uid="uid://bsanil2b72gam" path="res://addons/godotutil/util_panel.gd" id="1_nvpo1"]
+[ext_resource type="Resource" uid="uid://dqelj4mjjpmoo" path="res://addons/godotutil/util_resource.tres" id="2_sj2iq"]
+
+[node name="UtilDock" type="Control" unique_id=66479619 node_paths=PackedStringArray("btn_config", "btn_prefab", "btn_sprite", "btn_script")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_nvpo1")
+resource = ExtResource("2_sj2iq")
+btn_config = NodePath("Goto/Config")
+btn_prefab = NodePath("Goto/Prefab")
+btn_sprite = NodePath("Goto/Sprite")
+btn_script = NodePath("Goto/Script")
+
+[node name="Goto" type="HBoxContainer" parent="." unique_id=1097851795]
+layout_mode = 0
+offset_left = 16.0
+offset_right = 725.0
+offset_bottom = 33.0
+
+[node name="Label" type="RichTextLabel" parent="Goto" unique_id=831905620]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=skyblue]快速跳转 :[/color]"
+fit_content = true
+scroll_active = false
+vertical_alignment = 1
+
+[node name="Config" type="Button" parent="Goto" unique_id=1862888240]
+layout_mode = 2
+text = "转到Config目录"
+
+[node name="Prefab" type="Button" parent="Goto" unique_id=821106847]
+layout_mode = 2
+text = "转到Prefab目录"
+
+[node name="Sprite" type="Button" parent="Goto" unique_id=1165179387]
+layout_mode = 2
+text = "转到Sprite目录"
+
+[node name="Script" type="Button" parent="Goto" unique_id=1419787864]
+layout_mode = 2
+text = "转到Script目录"

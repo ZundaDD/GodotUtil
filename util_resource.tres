@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UtilResource" format=3 uid="uid://dqelj4mjjpmoo"]
+
+[ext_resource type="Script" uid="uid://cdffnekvgyav3" path="res://addons/godotutil/util_resource.gd" id="1_fwnei"]
+
+[resource]
+script = ExtResource("1_fwnei")
+prefab_path = "res://Assets/Prefabs"
+sprite_path = "res://Assets/Sprites"
+config_path = "res://Assets/Config"
+script_path = "res://Scripts"
+metadata/_custom_type_script = "uid://cdffnekvgyav3"
