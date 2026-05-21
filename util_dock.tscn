@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bsanil2b72gam" path="res://addons/godotutil/util_panel.gd" id="1_nvpo1"]
 [ext_resource type="Resource" uid="uid://dqelj4mjjpmoo" path="res://addons/godotutil/util_resource.tres" id="2_sj2iq"]
 
-[node name="UtilDock" type="Control" unique_id=66479619 node_paths=PackedStringArray("btn_config", "btn_prefab", "btn_sprite", "btn_script")]
+[node name="UtilDock" type="Control" unique_id=66479619 node_paths=PackedStringArray("btn_this", "btn_config", "btn_prefab", "btn_sprite", "btn_script", "btn_zindex", "btn_scanconfig")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,38 +12,84 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_nvpo1")
 resource = ExtResource("2_sj2iq")
-btn_config = NodePath("Goto/Config")
-btn_prefab = NodePath("Goto/Prefab")
-btn_sprite = NodePath("Goto/Sprite")
-btn_script = NodePath("Goto/Script")
+btn_this = NodePath("ScrollContainer/Container/This")
+btn_config = NodePath("ScrollContainer/Container/Config")
+btn_prefab = NodePath("ScrollContainer/Container/Prefab")
+btn_sprite = NodePath("ScrollContainer/Container/Sprite")
+btn_script = NodePath("ScrollContainer/Container/Script")
+btn_zindex = NodePath("ScrollContainer/Container/ZIndex")
+btn_scanconfig = NodePath("ScrollContainer/Container/ConfigCheck")
 
-[node name="Goto" type="HBoxContainer" parent="." unique_id=1097851795]
-layout_mode = 0
-offset_left = 16.0
-offset_right = 725.0
-offset_bottom = 33.0
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=2029744336]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
 
-[node name="Label" type="RichTextLabel" parent="Goto" unique_id=831905620]
+[node name="Container" type="VBoxContainer" parent="ScrollContainer" unique_id=1104895554]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Goto" type="RichTextLabel" parent="ScrollContainer/Container" unique_id=831905620]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 bbcode_enabled = true
-text = "[color=skyblue]快速跳转 :[/color]"
+text = "[color=skyblue]快速跳转[/color]"
 fit_content = true
 scroll_active = false
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Config" type="Button" parent="Goto" unique_id=1862888240]
+[node name="This" type="Button" parent="ScrollContainer/Container" unique_id=1862888240]
 layout_mode = 2
-text = "转到Config目录"
+text = "godotutil（本体）"
 
-[node name="Prefab" type="Button" parent="Goto" unique_id=821106847]
+[node name="Config" type="Button" parent="ScrollContainer/Container" unique_id=1693673673]
+auto_translate_mode = 2
 layout_mode = 2
-text = "转到Prefab目录"
+text = "配置"
 
-[node name="Sprite" type="Button" parent="Goto" unique_id=1165179387]
+[node name="Prefab" type="Button" parent="ScrollContainer/Container" unique_id=821106847]
 layout_mode = 2
-text = "转到Sprite目录"
+text = "预制件"
 
-[node name="Script" type="Button" parent="Goto" unique_id=1419787864]
+[node name="Sprite" type="Button" parent="ScrollContainer/Container" unique_id=1165179387]
 layout_mode = 2
-text = "转到Script目录"
+text = "图片"
+
+[node name="Script" type="Button" parent="ScrollContainer/Container" unique_id=1419787864]
+auto_translate_mode = 2
+layout_mode = 2
+text = "脚本"
+
+[node name="GDScript" type="RichTextLabel" parent="ScrollContainer/Container" unique_id=726586822]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=skyblue]快速脚本[/color]"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfigCheck" type="Button" parent="ScrollContainer/Container" unique_id=1231226763]
+layout_mode = 2
+text = "检查配置填写（策划）"
+
+[node name="Scene" type="RichTextLabel" parent="ScrollContainer/Container" unique_id=2098941588]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[color=skyblue]场景操作[/color]"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ZIndex" type="Button" parent="ScrollContainer/Container" unique_id=949438796]
+layout_mode = 2
+text = "扫描ZIndex"

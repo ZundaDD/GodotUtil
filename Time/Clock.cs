@@ -16,9 +16,7 @@ public partial class Clock : Node2D
 
     public float TimeScale { get; set; } = 1f;
 
-    public List<CountDownEvent> Events { get; private set; } = new();
-
-    public List<TickEvent> Ticks { get; private set; } = new();
+    public List<ClockEvent> Events { get; private set; } = new();
 
     public Clock() => Instance = this;
 
@@ -30,23 +28,10 @@ public partial class Clock : Node2D
 
         float scaleDelta = (float)(delta * TimeScale);
 
+        Events.RemoveAll(e => e.TryRemove());
         int initialCount = Events.Count;
-        for (int i = 0; i < initialCount; i++)
-        {
-            var @event = Events[i];
-
-            @event.CountDown -= scaleDelta;
-            @event.Tick?.Invoke(@event.SecondLeft);
-            if (@event.CountDown <= 0) @event.Callback?.Invoke();
-        }
-
-        Events.RemoveAll(e => e.CountDown <= 0);
-
-        Ticks.RemoveAll(e => !IsInstanceValid(e.Subscriber));
-        foreach (var tick in Ticks)
-        {
-            tick.Callback?.Invoke(scaleDelta);
-        }
+        for (int i = 0; i < initialCount; i++) Events[i].OnTick(scaleDelta);
+        Events.RemoveAll(e => e.TryRemove());
     }
 
     public CountDownEvent Appoint(float seconds, Action callback)
@@ -57,6 +42,9 @@ public partial class Clock : Node2D
     }
 
     public void Cancel(CountDownEvent ce) => Events.Remove(ce);
+
+    public void AppointTick(GodotObject subscriber, Action<double> callback)
+      => Events.Add(new ObjectTickEvent(subscriber, callback));
 
     public void Pause()
     {
@@ -70,7 +58,5 @@ public partial class Clock : Node2D
         Paused = false;
     }
 
-    public void AppointTick(GodotObject subscriber, Action<double> callback)
-    => Ticks.Add(new() { Subscriber = subscriber, Callback = callback });
 
 }

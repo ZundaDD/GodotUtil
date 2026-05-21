@@ -73,6 +73,27 @@ internal static class SymbolExtensions
         return null;
     }
 
+    internal static IEnumerable<(T, AttributeSyntax)> GetChildWith<T>
+    (this ClassDeclarationSyntax cd, string attributeName) where T : MemberDeclarationSyntax
+    {
+        string nameWithSuffix = attributeName + "Attribute";
+
+        foreach (var member in cd.Members.OfType<T>())
+        {
+            foreach (var al in member.AttributeLists)
+            {
+                foreach (var attr in al.Attributes)
+                {
+                    var attrName = attr.Name.ToString();
+                    if (attrName == attributeName || attrName == nameWithSuffix) yield return (member, attr);
+
+                }
+            }
+        }
+    }
+
+
+
     internal static T GetUnique<T>(this AttributeSyntax node) where T : ExpressionSyntax
         => node.ArgumentList?.Arguments.Select(a => a.Expression).OfType<T>().FirstOrDefault();
 
@@ -82,14 +103,51 @@ internal static class SymbolExtensions
         return element?.Expression?.ToString();
     }
 
+    internal static string GetAt(this AttributeSyntax node, int index)
+    {
+        if (node.ArgumentList == null) return null;
+        if (index < 0 || index >= node.ArgumentList.Arguments.Count) return null;
+
+        return node.ArgumentList.Arguments[index].Expression?.ToString();
+    }
+
+    internal static string UnPatchEnumPrefix(this string input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+
+        input = input.Trim();
+
+        var token = input.Split('.');
+        if (token.Length == 1) return input;
+        else return token[1];
+    }
+
+    internal static string UnPatchNameof(this string input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+
+        input = input.Trim();
+
+        if (input.StartsWith("nameof") && input.Contains('(') && input.EndsWith(")"))
+        {
+            int startIndex = input.IndexOf('(') + 1;
+            int length = input.Length - startIndex - 1;
+
+            if (length > 0) input = input.Substring(startIndex, length);
+        }
+
+        input = input.Replace(" ", "").Replace("\n", "").Replace("\r", "").Replace("\t", "");
+
+        return input;
+    }
+
     internal static string GetClass(this FieldDeclarationSyntax node)
         => (node.Parent as ClassDeclarationSyntax).Identifier.Text;
 
     internal static string GetFullName(this INamedTypeSymbol symbol)
     {
         var name = symbol.Name;
-        while (symbol.ContainingType != null)
-            name = (symbol = symbol.ContainingType).Name + "." + name;
+        while (symbol.ContainingType != null) name = (symbol = symbol.ContainingType).Name + "." + name;
         return name;
     }
 }

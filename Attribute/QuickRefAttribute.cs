@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 
 namespace GodotUtil.Attr;
 
@@ -9,6 +10,7 @@ namespace GodotUtil.Attr;
 /// 生成例：
 /// <code>public X I => Instance;</code>
 /// </summary>
+[Conditional("SOURCE_GENERATOR_ONLY")]
 [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
 public class QuickRefAttribute : Attribute
 {

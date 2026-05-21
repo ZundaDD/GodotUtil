@@ -2,27 +2,20 @@
 extends EditorPlugin
 
 var dock
-const MainPanel = preload("res://addons/godotutil/util_dock.tscn")
-var main_panel_instance
 
 func _enter_tree() -> void:
-	main_panel_instance = MainPanel.instantiate()
-	EditorInterface.get_editor_main_screen().add_child(main_panel_instance)
-	_make_visible(false)
+	var dock_scene = preload("res://addons/godotutil/util_dock.tscn").instantiate()
 	
-func _exit_tree() -> void:
-	if main_panel_instance:
-		main_panel_instance.queue_free()
-		
-func _has_main_screen():
-	return true
+	dock = EditorDock.new()
+	dock.add_child(dock_scene)
 
-func _make_visible(visible):
-	if main_panel_instance:
-		main_panel_instance.visible = visible
+	dock.title = "😀控制面板"
 
-func _get_plugin_name():
-	return "控制面板"
+	dock.default_slot = EditorDock.DOCK_SLOT_LEFT_BR
+	dock.available_layouts = EditorDock.DOCK_LAYOUT_VERTICAL
 
-func _get_plugin_icon():
-	return EditorInterface.get_editor_theme().get_icon("Node2D", "EditorIcons")
+	add_dock(dock)
+
+func _exit_tree():
+	remove_dock(dock)
+	dock.queue_free()

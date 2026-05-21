@@ -6,19 +6,18 @@ using System.Linq;
 
 namespace GodotUtil.CodeGen;
 
-public class QuickRefPropertyCodeGen : CodeGenComponent
+[Generator]
+public class QuickRefPropertyCodeGen : AbstractGenerator
 {
-    public override void GenCode(StringBuilder sb, ClassDeclarationSyntax classDeclaration, INamedTypeSymbol classSymbol)
+    protected override void GenCode(StringBuilder sb, ClassDeclarationSyntax cds, INamedTypeSymbol nts)
     {
-        foreach (var property in classDeclaration.ChildNodes()
-                                                .OfType<PropertyDeclarationSyntax>()
-                                                .Where(n => n.HasAttribute("QuickRef")))
+        foreach (var (property, attr) in cds.GetChildWith<PropertyDeclarationSyntax>("QuickRef"))
         {
             var propertyType = property.Type;
             var propertyName = property.Identifier.Text;
 
             var staticText = property.IsStaticProperty() ? "static " : string.Empty;
-            var quickRefName = property.GetAttribute("QuickRef").GetUnique<LiteralExpressionSyntax>()?.Token.ValueText ?? string.Empty;
+            var quickRefName = attr.GetUnique<LiteralExpressionSyntax>()?.Token.ValueText ?? string.Empty;
 
             sb.Append($@"
     public {staticText}{propertyType} {quickRefName} => {propertyName};");

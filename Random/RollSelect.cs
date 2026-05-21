@@ -21,6 +21,10 @@ public static class RollSelect
 {
     private static System.Random random = new();
 
+    public static float R(float min, float max) => min + (float)random.NextDouble() * (max - min);
+
+    public static float R(float max = 1f) => (float)random.NextDouble() * max;
+
     /// <summary>
     /// 配合?运算符以简易执行概率判定执行的函数
     /// </summary>
@@ -140,4 +144,13 @@ public static class RollSelect
         return selected;
     }
 
+    /// <summary>
+    /// 圆形随机采样
+    /// </summary>
+    public static Vector2 RandomSample(this Vector2 center, float radius)
+    {
+        float angle = (float)random.NextDouble() * Mathf.Tau;
+        float r = radius * Mathf.Sqrt((float)random.NextDouble());
+        return center + Vector2.FromAngle(angle) * r;
+    }
 }

@@ -5,20 +5,18 @@ using System.Linq;
 
 namespace GodotUtil.CodeGen;
 
-public class ObservablePropertyCodeGen : CodeGenComponent
+[Generator]
+public class ObservablePropertyCodeGen : AbstractGenerator
 {
-
-    public override void GenCode(StringBuilder sb, ClassDeclarationSyntax classDeclaration, INamedTypeSymbol classSymbol)
+    protected override void GenCode(StringBuilder sb, ClassDeclarationSyntax cds, INamedTypeSymbol nts)
     {
-        foreach (var field in classDeclaration.ChildNodes()
-                                              .OfType<FieldDeclarationSyntax>()
-                                              .Where(n => n.HasAttribute("ObservableProperty")))
+        foreach (var (field, attr) in cds.GetChildWith<FieldDeclarationSyntax>("ObservableProperty"))
         {
             var fieldType = field.Declaration.Type;
             var fieldName = field.Declaration.Variables.First().Identifier.Text;
             var fieldNameNew = char.ToUpper(fieldName[0]) + fieldName.Substring(1);
 
-            var validate = field.GetAttribute("ObservableProperty").GetUnique<LiteralExpressionSyntax>()?.Token.ValueText ?? string.Empty;
+            var validate = attr.GetUnique<LiteralExpressionSyntax>()?.Token.ValueText ?? string.Empty;
 
             sb.Append($@"
     /// <summary>On{fieldNameNew}Changed({fieldType} oldValue, {fieldType} newValue)</summary>
@@ -31,6 +29,36 @@ public class ObservablePropertyCodeGen : CodeGenComponent
 
             if (!string.IsNullOrEmpty(validate)) sb.Append($@"
             if (!{validate}(value)) return;");
+
+            sb.Append($@"
+            if ({fieldName} == value) return;
+            var temp = {fieldName};
+            {fieldName} = value;
+            On{fieldNameNew}Changed?.Invoke(temp, value);
+        }}
+    }}
+                    ");
+        }
+
+        foreach (var (field, attr) in cds.GetChildWith<FieldDeclarationSyntax>("ObservableClampProperty"))
+        {
+            var fieldType = field.Declaration.Type;
+            var fieldName = field.Declaration.Variables.First().Identifier.Text;
+            var fieldNameNew = char.ToUpper(fieldName[0]) + fieldName.Substring(1);
+
+            var minimum = attr.GetAt(0).Trim('\"');
+            var maximum = attr.GetAt(1).Trim('\"');
+
+            sb.Append($@"
+    /// <summary>On{fieldNameNew}Changed({fieldType} oldValue, {fieldType} newValue)</summary>
+    public Action<{fieldType}, {fieldType}> On{fieldNameNew}Changed;
+    public {fieldType} {fieldNameNew}
+    {{
+        get => {fieldName};
+        set 
+        {{");
+            if (!string.IsNullOrEmpty(maximum) && !string.IsNullOrEmpty(minimum)) sb.Append($@"
+            value = Math.Clamp(value, {minimum}, {maximum});");
 
             sb.Append($@"
             if ({fieldName} == value) return;

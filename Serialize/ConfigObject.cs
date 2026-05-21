@@ -78,7 +78,7 @@ public abstract partial class ConfigObject : Resource
     }
 
     /// <summary>
-    /// 获取单例配置
+    /// 获取单例配置，有缓存
     /// </summary>
     public static T I<T>() where T : ConfigObject
     {

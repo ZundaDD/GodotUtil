@@ -2,6 +2,7 @@ extends Resource
 class_name UtilResource
 
 @export_category("快捷路径配置")
+## 预制件路径
 @export_dir var prefab_path: String = "res://"
 @export_dir var sprite_path: String = "res://"
 @export_dir var config_path: String = "res://"

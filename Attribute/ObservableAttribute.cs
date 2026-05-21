@@ -1,6 +1,9 @@
 using System;
+using System.Diagnostics;
 
 namespace GodotUtil.Attr;
+
+[Conditional("SOURCE_GENERATOR_ONLY")]
 
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
 public class ObservablePropertyAttribute : Attribute
@@ -9,8 +12,9 @@ public class ObservablePropertyAttribute : Attribute
     public ObservablePropertyAttribute(string validate = null) => Validate = validate;
 }
 
+[Conditional("SOURCE_GENERATOR_ONLY")]
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
-public class ObservableClampPropertyAttribute : ObservablePropertyAttribute
+public class ObservableClampPropertyAttribute : Attribute
 {
-    public ObservableClampPropertyAttribute(string minimum = null, string maximum = null, string validate = null) : base(validate) { }
+    public ObservableClampPropertyAttribute(string minimum = null, string maximum = null) { }
 }

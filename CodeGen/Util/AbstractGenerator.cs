@@ -19,19 +19,18 @@ public readonly struct ClassContext
     }
 }
 
-[Generator]
-public class RootGenerator : IIncrementalGenerator
+public abstract class AbstractGenerator : IIncrementalGenerator
 {
+    protected virtual string IDAttrName => "GodotUtil.Attr.CodeGenAttribute";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var classDeclarations = context.SyntaxProvider.ForAttributeWithMetadataName(
-            fullyQualifiedMetadataName: "GodotUtil.Attr.CodeGenAttribute",
+            fullyQualifiedMetadataName: IDAttrName,
 
             predicate: static (syntaxNode, cancellationToken) =>
-            {
-                return syntaxNode is ClassDeclarationSyntax classDecl &&
-                       classDecl.Modifiers.Any(SyntaxKind.PartialKeyword);
-            },
+                syntaxNode is ClassDeclarationSyntax classDecl
+                && classDecl.Modifiers.Any(SyntaxKind.PartialKeyword),
 
             transform: static (generatorAttributeSyntaxContext, cancellationToken) =>
             {
@@ -41,14 +40,16 @@ public class RootGenerator : IIncrementalGenerator
                 return new ClassContext(classDeclaration, classSymbol);
             });
 
-        context.RegisterSourceOutput(classDeclarations, static (sourceProductionContext, item) =>
+        context.RegisterSourceOutput(classDeclarations, (sourceProductionContext, item) =>
         {
-            var source = GenerateSourceCode(item.ClassDeclaration, item.ClassSymbol);
-            sourceProductionContext.AddSource($"{item.ClassSymbol.Name}.g.cs", SourceText.From(source, Encoding.UTF8));
+            var source = Generate(item.ClassDeclaration, item.ClassSymbol);
+            sourceProductionContext.AddSource($"{item.ClassSymbol.Name}.{GetType().Name}.g.cs", SourceText.From(source, Encoding.UTF8));
         });
     }
 
-    private static string GenerateSourceCode(ClassDeclarationSyntax cds, INamedTypeSymbol nts)
+    protected abstract void GenCode(StringBuilder sb, ClassDeclarationSyntax cds, INamedTypeSymbol nts);
+
+    public string Generate(ClassDeclarationSyntax cds, INamedTypeSymbol nts)
     {
         StringBuilder sb = new();
 
@@ -56,8 +57,7 @@ public class RootGenerator : IIncrementalGenerator
 {cds.UsingPrefab()}
 {cds.ClassHeaderPrefab(nts)}");
 
-        new QuickRefPropertyCodeGen().GenCode(sb, cds, nts);
-        new ObservablePropertyCodeGen().GenCode(sb, cds, nts);
+        GenCode(sb, cds, nts);
 
         sb.Append("\n}");
         return sb.ToString();
