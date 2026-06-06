@@ -198,6 +198,7 @@ public class UIBindCodeGen : AbstractGenerator
     public void UnBind()
     {{
         GD.Print($""{{Name}} Unbind"");
+        __binded = false;
         {unbindEvent}
     }}
     ");
@@ -232,9 +233,19 @@ public class UIBindCodeGen : AbstractGenerator
     private void {adapterName}(long arg0, long arg1) => this.{rawMethod}(arg1);");
                 break;
 
+            case "NewFloatValue":
+                sb.Append(@$"
+    private void {adapterName}(float arg0, float arg1) => this.{rawMethod}(arg1);");
+                break;
+
             case "NewIntAssign":
                 sb.Append(@$"
     private void {adapterName}(int arg0, int arg1) => this.{rawMethod} = arg1;");
+                break;
+
+            case "NewFloatAssign":
+                sb.Append(@$"
+    private void {adapterName}(float arg0, float arg1) => this.{rawMethod} = arg1;");
                 break;
 
             case "SetBoolTrue":

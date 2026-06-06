@@ -13,4 +13,6 @@ public class EventBusAttribute : Attribute { }
 /// 生成事件打上的属性，自定义参数
 /// </summary>
 [AttributeUsage(AttributeTargets.All, AllowMultiple = false, Inherited = false)]
+#pragma warning disable CS9113
 public class EventAttribute(params string[] _) : Attribute { }
+#pragma warning restore CS9113

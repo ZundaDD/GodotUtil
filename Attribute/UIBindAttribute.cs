@@ -14,13 +14,14 @@ public enum AdaptType
     /// </summary>
     NewIntValue,
     NewLongValue,
-
+    NewFloatValue,
     /// <summary>
     /// 回调参数：(oldValue, newValue)
     /// 赋值参数： = newValue
     /// </summary>
     NewIntAssign,
     NewLongAssign,
+    NewFloatAssign,
 
     /// <summary>
     /// 回调参数：()

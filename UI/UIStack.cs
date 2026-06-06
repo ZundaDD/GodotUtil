@@ -21,7 +21,7 @@ public partial class UIStack : CanvasLayer
     /// 将指定panel设为目前最高层的UI
     /// </summary>
     /// <param name="panel"></param>
-    public void Open(UIPanel panel)
+    public void Open(UIPanel panel, bool init = true)
     {
         if (stack.Count > 0)
         {
@@ -40,7 +40,7 @@ public partial class UIStack : CanvasLayer
 
         panel.Show();
         panel.MoveToFront();
-        panel.OnOpen();
+        if (init) panel.OnOpen();
     }
 
     public void Close(bool free = true)
